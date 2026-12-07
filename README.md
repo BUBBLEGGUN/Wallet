@@ -2,4 +2,4 @@
 
 Личный учёт расходов: GEL · USD · UAH. Данные хранятся только на устройстве пользователя.
 
-Открыть: https://bubbleggun.github.io/wallet/
+Открыть: https://bubbleggun.github.io/Wallet/
