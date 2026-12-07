@@ -13,7 +13,7 @@
 :root{color-scheme:dark;--bg:#101214;--card:#181b1f;--card2:#20242a;--line:#262a30;--ink:#f3efe8;--mut:#8b8f96;--acc:#ff7a59;--acc2:#ffb08f;--grn:#6fd6a8;--red:#ff6b6b;--sa:min(env(safe-area-inset-bottom,0px),30px);--gx:0px;--st:env(safe-area-inset-top,0px);--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.3,1.35,.5,1)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);height:100%;overflow:hidden}
-body{margin:0;position:fixed;top:0;left:0;right:0;bottom:auto;height:calc(max(100%, 100lvh) + var(--gx));overflow:hidden;display:flex;flex-direction:column;background:radial-gradient(120% 60% at 50% -10%,#2a1c18 0%,var(--bg) 55%),var(--bg);color:var(--ink);font:15px/1.45 Onest,system-ui,sans-serif;overflow-x:clip;padding-top:var(--st);-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
+body{margin:0;position:fixed;inset:0;overflow:hidden;display:flex;flex-direction:column;background:radial-gradient(120% 60% at 50% -10%,#2a1c18 0%,var(--bg) 55%),var(--bg);color:var(--ink);font:15px/1.45 Onest,system-ui,sans-serif;overflow-x:clip;padding-top:var(--st);-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
 input,textarea{-webkit-user-select:text;user-select:text}
 button,input,select,textarea{font:inherit;color:inherit}
 h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
@@ -176,7 +176,7 @@ nav.tb .plus:active{transform:scale(.9) rotate(90deg)}
 
 <style>
 /* ---- add sheet ---- */
-.sh{position:fixed;top:0;left:0;right:0;bottom:auto;height:calc(max(100%, 100lvh) + var(--gx));z-index:30;pointer-events:none}
+.sh{position:fixed;inset:0;z-index:30;pointer-events:none}
 .sh .bd{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;transition:opacity .3s}
 .sh .pn{position:absolute;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:#15181c;border-radius:28px 28px 0 0;padding:10px 16px calc(14px + var(--sa));transform:translateY(105%);visibility:hidden;transition:transform .5s var(--spring),visibility 0s .5s;max-height:96vh;max-height:96dvh;display:flex;flex-direction:column;box-shadow:0 -10px 40px rgba(0,0,0,.5)}
 .sh.on{pointer-events:auto}.sh.on .bd{opacity:1}.sh.on .pn{transform:none;visibility:visible;transition:transform .5s var(--spring)}
@@ -446,7 +446,7 @@ function vMore(){
   <label class="li press" style="margin:0"><span class="ico" style="background:var(--card2)">${icon('undo',20)}</span><div class="gr"><div>Восстановить из файла</div><div>заменит текущие данные</div></div><input type="file" id="rs" accept=".json,application/json" hidden></label>
   <div class="li press" data-act="wipe" style="color:var(--red)"><span class="ico" style="background:rgba(255,107,107,.12)">${icon('dots',20)}</span><div class="gr"><div id="wipet">Удалить все данные</div><div>операции, счета, лимиты</div></div></div></div>
   <p class="sm mut" style="margin:10px 4px 0">${mode==='cloud'?'Данные хранятся в вашем личном разделе — видны только вам, на любом устройстве.':'Данные хранятся только на этом телефоне. Делайте копию раз в месяц.'}</p></section>
- <p class="sm mut ani" style="--i:5;text-align:center;margin:28px 0 0">Версия 7.12 · 16:22 · ${esc(location.host||'локально')}</p>
+ <p class="sm mut ani" style="--i:5;text-align:center;margin:28px 0 0">Версия 7.12 · 16:27 · ${esc(location.host||'локально')}</p>
  <p class="sm mut" style="text-align:center;margin:6px 0 0;font-size:11px;opacity:.7" id="diag"></p>`;
  $('#rs').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const j=JSON.parse(t);if(!j.set||!j.m)throw 0;const old=Object.keys(S.m);S={set:j.set,m:j.m};fix();mark('set');[...new Set([...old,...Object.keys(S.m)])].forEach(mark);render(true);toast('Данные восстановлены')}catch(_){toast('Это не резервная копия')}})};
  setTimeout(diag,50);
@@ -704,9 +704,11 @@ let tt=0;function toast(t,undo){const el=$('#toast');el.textContent=t;el.classLi
 function diag(){const d=$('#diag');if(!d)return;const m=u=>{const e=document.createElement('div');e.style.cssText='position:fixed;top:0;left:-9px;width:1px;height:'+u;document.body.appendChild(e);const h=Math.round(e.getBoundingClientRect().height);e.remove();return h};
  const e=document.createElement('div');e.style.cssText='position:fixed;left:-9px;width:1px;height:env(safe-area-inset-bottom);top:0';document.body.appendChild(e);const sab=Math.round(e.getBoundingClientRect().height);e.style.height='env(safe-area-inset-top)';const sat=Math.round(e.getBoundingClientRect().height);e.remove();
  d.textContent=`scr ${screen.width}×${screen.height} · in ${innerHeight} · cl ${document.documentElement.clientHeight} · vv ${Math.round(visualViewport?visualViewport.height:0)} · vh ${m('100vh')} lvh ${m('100lvh')} dvh ${m('100dvh')} · sa ${sat}/${sab} · body ${Math.round(document.body.getBoundingClientRect().height)} · nav ${Math.round($('nav.tb').getBoundingClientRect().bottom)} · st ${navigator.standalone?1:0} · gx ${getComputedStyle(document.documentElement).getPropertyValue('--gx')}`}
-function fixH(){const sa=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;let g=0;
- if(sa&&screen.height>screen.width){g=Math.round(screen.height-window.innerHeight);if(g<0||g>140)g=0}
- document.documentElement.style.setProperty('--gx',g+'px')}
+/* iOS на экране «Домой» отдаёт приложению окно короче экрана, а полоска «домой» оказывается ниже окна —
+   тогда нижний отступ под неё не нужен, иначе меню висит слишком высоко */
+function fixH(){const sa=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches,r=document.documentElement.style;
+ const g=screen.height>screen.width?screen.height-window.innerHeight:0;
+ if(sa&&g>=20&&g<=140)r.setProperty('--sa','6px');else r.removeProperty('--sa')}
 fixH();window.addEventListener('resize',fixH);window.addEventListener('orientationchange',()=>setTimeout(fixH,300));
 window.addEventListener('hashchange',route);
 init();
