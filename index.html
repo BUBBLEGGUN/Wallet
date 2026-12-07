@@ -463,10 +463,10 @@ function vMore(){
   <label class="li press" style="margin:0"><span class="ico" style="background:var(--card2)">${icon('undo',20)}</span><div class="gr"><div>Восстановить из файла</div><div>заменит текущие данные</div></div><input type="file" id="rs" accept=".json,application/json" hidden></label>
   <div class="li press" data-act="wipe" style="color:var(--red)"><span class="ico" style="background:rgba(255,107,107,.12)">${icon('dots',20)}</span><div class="gr"><div id="wipet">Удалить все данные</div><div>операции, счета, лимиты</div></div></div></div>
   <p class="sm mut" style="margin:10px 4px 0">${mode==='cloud'?'Данные хранятся в вашем личном разделе — видны только вам, на любом устройстве.':'Данные хранятся только на этом телефоне. Делайте копию раз в месяц.'}</p></section>
- <p class="sm mut ani" style="--i:5;text-align:center;margin:28px 0 0">Версия 7.16 · 17:00 · ${esc(location.host||'локально')}</p>
- <p class="sm mut" style="text-align:center;margin:6px 0 0;font-size:11px;opacity:.7" id="diag"></p>`;
+ <p class="sm mut ani" style="--i:5;text-align:center;margin:28px 0 0">Версия 7.17 · ${esc(location.host||'локально')}</p>
+ `;
  $('#rs').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const j=JSON.parse(t);if(!j.set||!j.m)throw 0;const old=Object.keys(S.m);S={set:j.set,m:j.m};fix();mark('set');[...new Set([...old,...Object.keys(S.m)])].forEach(mark);render(true);toast('Данные восстановлены')}catch(_){toast('Это не резервная копия')}})};
- setTimeout(diag,50);
+ 
  if(location.hash==='#more'&&GOLIM){GOLIM=0;setTimeout(()=>$('#lim').scrollIntoView({behavior:'smooth'}),300)}
 }
 let GOLIM=0,DSHOW=false,QK=[];
