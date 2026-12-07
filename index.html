@@ -167,6 +167,9 @@ nav.tb a.on::after{opacity:1;transform:none}
 nav.tb .pill{display:none}
 nav.tb .plus{justify-self:center;align-self:center;width:54px;height:54px;margin:-18px 0 0;border-radius:50%;border:4px solid var(--bg);background:linear-gradient(145deg,var(--acc2),var(--acc));color:#1a0f0b;display:grid;place-items:center;box-shadow:0 8px 20px rgba(255,122,89,.35);cursor:pointer;transition:transform .25s var(--spring)}
 nav.tb .plus:active{transform:scale(.9) rotate(90deg)}
+nav.tb a.nl{display:flex;flex-direction:row;justify-content:center;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--mut);padding:1px 12px 3px;min-height:16px;text-decoration:none;white-space:nowrap;overflow:hidden}
+nav.tb a.nl::after{display:none}nav.tb .nl b{color:var(--ink);font-weight:700}nav.tb .nl .g{color:var(--grn)}nav.tb .nl .r{color:var(--red)}nav.tb .nl i{width:3px;height:3px;border-radius:50%;background:var(--mut);opacity:.6}
+nav.tb .nl .bar{width:34px;height:4px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}nav.tb .nl .bar span{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--acc2),var(--acc));transition:width .6s var(--spring)}
 </style>
 <nav class="tb"><div class="in"><span class="pill" id="pill"></span>
  <a href="#home" data-v="home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Главная</a>
@@ -175,7 +178,7 @@ nav.tb .plus:active{transform:scale(.9) rotate(90deg)}
  <a href="#plan" data-v="plan"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></svg>Планы</a>
  <a href="#stats" data-v="stats"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12h8.5"/></svg>Статистика</a>
 
-</div></nav>
+</div><a class="nl" id="nl" href="#home"></a></nav>
 
 <style>
 /* ---- add sheet ---- */
@@ -328,11 +331,22 @@ function count(el,to,fmt,dur=900){if(!el)return;const t0=performance.now(),from=
 
 /* ---------- views ---------- */
 function route(){const h=location.hash.slice(1);view=['home','hist','plan','stats','more'].includes(h)?h:'home';render(true);$('#scr').scrollTop=0}
+function navLine(){const el=$('#nl');if(!el)return;try{
+ const lim=Object.values(S.set.lim).reduce((s,v)=>s+(+v||0),0);
+ if(!(lim>0)){el.href='#more';el.innerHTML='Задай лимиты в настройках — покажу остаток на день';return}
+ el.href='#home';const d=new Date(),ym=today().slice(0,7),st=stats(ym),dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),dn=d.getDate(),dl=dim-dn+1;
+ const sT=st.daily[dn]||0,before=st.sp-sT,norm=Math.max(0,(lim-before)/dl),rem=norm-sT;
+ const saved=lim/dim*(dn-1)-before+Math.min(0,rem);
+ let h;if(norm<=0)h=`<span class="r">Лимит месяца исчерпан</span>`;
+ else if(rem>=0)h=`Сегодня ещё <b>${esc(fB(rem,0))}</b><span class="bar"><span style="width:${Math.round(Math.max(0,Math.min(1,rem/norm))*100)}%"></span></span>`;
+ else h=`Сегодня сверх нормы <b class="r">${esc(fB(-rem,0))}</b>`;
+ if(dn>1&&Math.abs(saved)>=1)h+=`<i></i>${saved>0?`сэкономлено <b class="g">+${esc(fB(saved,0))}</b>`:`перерасход <b class="r">${esc(fB(-saved,0))}</b>`}`;
+ el.innerHTML=h}catch(e){el.textContent=''}}
 function render(enter){
  const v=$('#view');if(enter){v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');clearTimeout(v._t);v._t=setTimeout(()=>v.classList.remove('enter'),1400)}
  const tabs=$$('nav.tb a');tabs.forEach(a=>a.classList.toggle('on',a.dataset.v===view));
  const idx={home:0,hist:1,plan:3,stats:4,more:-1}[view];$('#pill').style.opacity=idx<0?0:1;if(idx>=0)$('#pill').style.transform=`translateX(${idx*100}%)`;
- ({home:vHome,hist:vHist,plan:vPlan,stats:vStats,more:vMore})[view]();
+ ({home:vHome,hist:vHist,plan:vPlan,stats:vStats,more:vMore})[view]();navLine();
 }
 const monSw=()=>`<div class="mon"><button data-act="mp" aria-label="Предыдущий месяц">‹</button><b>${MN[CM.slice(5)-1]}${CM.slice(0,4)!=String(new Date().getFullYear())?' '+CM.slice(0,4):''}</b><button data-act="mn" aria-label="Следующий месяц">›</button></div>`;
 function opRow(t,i){const a=acc(t.acc),c=cat(t.cat);if(!a)return'';const isX=!!t.l,pos=t.a>0;
@@ -449,7 +463,7 @@ function vMore(){
   <label class="li press" style="margin:0"><span class="ico" style="background:var(--card2)">${icon('undo',20)}</span><div class="gr"><div>Восстановить из файла</div><div>заменит текущие данные</div></div><input type="file" id="rs" accept=".json,application/json" hidden></label>
   <div class="li press" data-act="wipe" style="color:var(--red)"><span class="ico" style="background:rgba(255,107,107,.12)">${icon('dots',20)}</span><div class="gr"><div id="wipet">Удалить все данные</div><div>операции, счета, лимиты</div></div></div></div>
   <p class="sm mut" style="margin:10px 4px 0">${mode==='cloud'?'Данные хранятся в вашем личном разделе — видны только вам, на любом устройстве.':'Данные хранятся только на этом телефоне. Делайте копию раз в месяц.'}</p></section>
- <p class="sm mut ani" style="--i:5;text-align:center;margin:28px 0 0">Версия 7.13 · 16:50 · ${esc(location.host||'локально')}</p>
+ <p class="sm mut ani" style="--i:5;text-align:center;margin:28px 0 0">Версия 7.14 · 16:55 · ${esc(location.host||'локально')}</p>
  <p class="sm mut" style="text-align:center;margin:6px 0 0;font-size:11px;opacity:.7" id="diag"></p>`;
  $('#rs').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const j=JSON.parse(t);if(!j.set||!j.m)throw 0;const old=Object.keys(S.m);S={set:j.set,m:j.m};fix();mark('set');[...new Set([...old,...Object.keys(S.m)])].forEach(mark);render(true);toast('Данные восстановлены')}catch(_){toast('Это не резервная копия')}})};
  setTimeout(diag,50);
